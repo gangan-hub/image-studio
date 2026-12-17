@@ -187,7 +187,8 @@
 
   // ---------------- 图片信息 ----------------
   function currentBytes(cb) {
-    toBlob(S.source, S.mime, 0.92).then(b => cb(b ? b.size : 0));
+    if (!S.source) { cb(0); return; }
+    toBlob(S.source, S.mime, 0.92).then(b => cb(b ? b.size : 0)).catch(() => cb(0));
   }
   function updateInfo() {
     if (!S.source) return;

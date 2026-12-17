@@ -527,7 +527,7 @@ kbd{background:var(--bg);border:1px solid var(--border2);border-bottom-width:2px
   };
 
   const $ = s => document.querySelector(s);
-  const $ = s => Array.from(document.querySelectorAll(s));
+  const $$ = s => Array.from(document.querySelectorAll(s));
   const canvas = $('#canvas'), ctx = canvas.getContext('2d');
   const overlay = $('#overlay'), octx = overlay.getContext('2d');
   const MAX_HISTORY = 25;
@@ -677,19 +677,20 @@ kbd{background:var(--bg);border:1px solid var(--border2);border-bottom-width:2px
 
   // ---------------- 面板导航 ----------------
   function switchTool(tool) {
-    $('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.tool === tool));
-    $('.pane').forEach(p => p.classList.toggle('active', p.dataset.pane === tool));
+    $$('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.tool === tool));
+    $$('.pane').forEach(p => p.classList.toggle('active', p.dataset.pane === tool));
     S.crop.active = false; S.previewFilter = false;
     S.previewCut = false; S.brushActive = false; S.cropDrag = null;
     canvas.style.filter = 'none';
     drawOverlay();
     if (tool === 'info') updateInfo();
   }
-  $('.nav-item').forEach(n => n.addEventListener('click', () => switchTool(n.dataset.tool)));
+  $$('.nav-item').forEach(n => n.addEventListener('click', () => switchTool(n.dataset.tool)));
 
   // ---------------- 图片信息 ----------------
   function currentBytes(cb) {
-    toBlob(S.source, S.mime, 0.92).then(b => cb(b ? b.size : 0));
+    if (!S.source) { cb(0); return; }
+    toBlob(S.source, S.mime, 0.92).then(b => cb(b ? b.size : 0)).catch(() => cb(0));
   }
   function updateInfo() {
     if (!S.source) return;
@@ -732,7 +733,7 @@ kbd{background:var(--bg);border:1px solid var(--border2);border-bottom-width:2px
     $rw.value = Math.round(S.source.width * p / 100);
     $rh.value = Math.round(S.source.height * p / 100);
   });
-  $('#panel .pane[data-pane="resize"] .chip').forEach(chip => chip.onclick = () => {
+  $$('#panel .pane[data-pane="resize"] .chip').forEach(chip => chip.onclick = () => {
     if (!needImage()) return;
     const n = Number(chip.dataset.size);
     if (n === 1080) { $rw.value = 1080; $rh.value = Math.round(S.source.height * 1080 / S.source.width); }
@@ -753,8 +754,8 @@ kbd{background:var(--bg);border:1px solid var(--border2);border-bottom-width:2px
   };
 
   // ---------------- 大小压缩 ----------------
-  $('#panel .pane[data-pane="compress"] .chip[data-unit]').forEach(chip => chip.onclick = () => {
-    $('#panel .pane[data-pane="compress"] .chip[data-unit]').forEach(c => c.classList.remove('active'));
+  $$('#panel .pane[data-pane="compress"] .chip[data-unit]').forEach(chip => chip.onclick = () => {
+    $$('#panel .pane[data-pane="compress"] .chip[data-unit]').forEach(c => c.classList.remove('active'));
     chip.classList.add('active'); S.compressUnit = chip.dataset.unit;
   });
   function updateOrigSize() { if (S.source) currentBytes(n => $('#origSize').textContent = fmtSize(n)); }
@@ -829,8 +830,8 @@ kbd{background:var(--bg);border:1px solid var(--border2);border-bottom-width:2px
     cx.translate(cw / 2, ch / 2); cx.rotate(rad); cx.drawImage(S.source, -w / 2, -h / 2);
     commit(c);
   }
-  $('[data-rot]').forEach(b => b.onclick = () => rotateBy(Number(b.dataset.rot), false));
-  $('[data-flip]').forEach(b => b.onclick = () => {
+  $$('[data-rot]').forEach(b => b.onclick = () => rotateBy(Number(b.dataset.rot), false));
+  $$('[data-flip]').forEach(b => b.onclick = () => {
     if (!needImage()) return;
     const c = makeCanvas(S.source.width, S.source.height), cx = c.getContext('2d');
     if (b.dataset.flip === 'h') { cx.translate(c.width, 0); cx.scale(-1, 1); }
@@ -956,12 +957,12 @@ kbd{background:var(--bg);border:1px solid var(--border2);border-bottom-width:2px
     clampCrop(); syncCropInputs(); drawOverlay();
     toast('拖动裁剪框调整位置，拖动四角调整大小');
   }
-  $('.pane[data-pane="crop"] .chip[data-ratio]').forEach(chip => chip.onclick = () => {
-    $('.pane[data-pane="crop"] .chip[data-ratio]').forEach(c => c.classList.remove('active'));
+  $$('.pane[data-pane="crop"] .chip[data-ratio]').forEach(chip => chip.onclick = () => {
+    $$('.pane[data-pane="crop"] .chip[data-ratio]').forEach(c => c.classList.remove('active'));
     chip.classList.add('active');
     startCrop(chip.dataset.ratio === 'free' ? 0 : Number(chip.dataset.ratio));
   });
-  $('.chip[data-crop]').forEach(chip => chip.onclick = () => {
+  $$('.chip[data-crop]').forEach(chip => chip.onclick = () => {
     if (!needImage()) return;
     const [pw, ph] = chip.dataset.crop.split(',').map(Number);
     const w = S.source.width, h = S.source.height;
@@ -1052,7 +1053,7 @@ kbd{background:var(--bg);border:1px solid var(--border2);border-bottom-width:2px
       $('#' + k).value = S.filters[k];
       $('#' + k + 'Val').textContent = k === 'hue' ? S.filters[k] + '°' : S.filters[k];
     });
-    $('.filter-chip').forEach(c => c.classList.toggle('active', c.dataset.filter === 'original'));
+    $$('.filter-chip').forEach(c => c.classList.toggle('active', c.dataset.filter === 'original'));
     S.previewFilter = false;
   }
   ['brightness', 'contrast', 'saturation', 'hue', 'sharpen'].forEach(k => {
@@ -1060,11 +1061,11 @@ kbd{background:var(--bg);border:1px solid var(--border2);border-bottom-width:2px
       S.filters[k] = Number(e.target.value);
       $('#' + k + 'Val').textContent = k === 'hue' ? e.target.value + '°' : e.target.value;
       S.previewFilter = true;
-      $('.filter-chip').forEach(c => c.classList.remove('active'));
+      $$('.filter-chip').forEach(c => c.classList.remove('active'));
       render();
     });
   });
-  $('.filter-chip').forEach(chip => chip.onclick = () => {
+  $$('.filter-chip').forEach(chip => chip.onclick = () => {
     if (!needImage()) return;
     const f = FILTERS[chip.dataset.filter];
     Object.assign(S.filters, f);
@@ -1072,7 +1073,7 @@ kbd{background:var(--bg);border:1px solid var(--border2);border-bottom-width:2px
       $('#' + k).value = f[k];
       $('#' + k + 'Val').textContent = k === 'hue' ? f[k] + '°' : f[k];
     });
-    $('.filter-chip').forEach(c => c.classList.toggle('active', c === chip));
+    $$('.filter-chip').forEach(c => c.classList.toggle('active', c === chip));
     S.previewFilter = true; render();
   });
   $('#btnFilterReset').onclick = () => { resetFiltersUI(); render(); toast('已重置调色参数'); };

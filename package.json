@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "description": "图片工坊 — 完全离线的本地图片处理工具",
   "main": "electron/main.js",
+  "author": "gangan-hub",
   "private": true,
   "scripts": {
     "build": "node build.js",
@@ -32,9 +33,6 @@
         }
       ],
       "artifactName": "ImageStudio-Portable-${version}.exe"
-    },
-    "portable": {
-      "useSplashScreen": false
     },
     "compression": "maximum"
   }
