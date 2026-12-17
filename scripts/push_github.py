@@ -16,7 +16,8 @@ BRANCH = 'main'
 FILES = [
     'README.md', 'LICENSE', '.gitignore', 'build.js', 'package.json',
     'electron/main.js', 'src/template.html', 'src/style.css', 'src/app.js',
-    'index.html', 'scripts/push_github.py',
+    'index.html', 'scripts/push_github.py', 'scripts/release.py',
+    'scripts/check.js', 'scripts/smoke_test.js',
 ]
 
 
