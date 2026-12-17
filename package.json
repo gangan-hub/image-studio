@@ -1,0 +1,41 @@
+{
+  "name": "image-studio",
+  "version": "1.0.0",
+  "description": "图片工坊 — 完全离线的本地图片处理工具",
+  "main": "electron/main.js",
+  "private": true,
+  "scripts": {
+    "build": "node build.js",
+    "dev": "node build.js && electron .",
+    "dist": "node build.js && electron-builder --win portable --x64",
+    "dist:mirror": "node build.js && ELECTRON_MIRROR=https://npmmirror.com/mirrors/electron/ electron-builder --win portable --x64"
+  },
+  "devDependencies": {
+    "electron": "45.8.1",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.workbuddy.imagestudio",
+    "productName": "ImageStudio",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "index.html",
+      "electron/main.js"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        }
+      ],
+      "artifactName": "ImageStudio-Portable-${version}.exe"
+    },
+    "portable": {
+      "useSplashScreen": false
+    },
+    "compression": "maximum"
+  }
+}

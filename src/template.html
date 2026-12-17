@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="图片工坊 - 完全离线的本地图片处理工具">
+<title>图片工坊 Image Studio</title>
+<!--INLINE_CSS-->
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark">IS</span>
+    <span class="brand-text">图片工坊<small>完全离线 · 本地处理</small></span>
+  </div>
+  <div class="top-actions">
+    <button class="btn btn-ghost" id="btnUndo" title="撤销 Ctrl+Z" disabled>↶ 撤销</button>
+    <button class="btn btn-ghost" id="btnRedo" title="重做 Ctrl+Y" disabled>↷ 重做</button>
+    <span class="divider"></span>
+    <button class="btn btn-primary" id="btnOpen">打开图片</button>
+    <button class="btn btn-success" id="btnExport">导出图片</button>
+  </div>
+</header>
+
+<main class="layout">
+  <nav class="sidebar" id="sidebar">
+    <div class="nav-group">
+      <div class="nav-title">开始</div>
+      <button class="nav-item active" data-tool="open"><span class="ico">📁</span>打开图片</button>
+      <button class="nav-item" data-tool="resize"><span class="ico">⤢</span>尺寸缩放</button>
+      <button class="nav-item" data-tool="compress"><span class="ico">📦</span>大小压缩</button>
+      <button class="nav-item" data-tool="rotate"><span class="ico">🔄</span>旋转矫正</button>
+    </div>
+    <div class="nav-group">
+      <div class="nav-title">编辑</div>
+      <button class="nav-item" data-tool="crop"><span class="ico">✂️</span>裁剪</button>
+      <button class="nav-item" data-tool="filter"><span class="ico">🎨</span>调色滤镜</button>
+      <button class="nav-item" data-tool="cutout"><span class="ico">🪄</span>抠图换背景</button>
+      <button class="nav-item" data-tool="format"><span class="ico">🔀</span>格式转换</button>
+    </div>
+    <div class="nav-group">
+      <div class="nav-title">视图</div>
+      <button class="nav-item" data-tool="zoom"><span class="ico">🔍</span>视图缩放</button>
+      <button class="nav-item" data-tool="info"><span class="ico">ℹ️</span>图片信息</button>
+    </div>
+  </nav>
+
+  <section class="workspace" id="workspace">
+    <div class="canvas-toolbar">
+      <span class="zoom-label">缩放</span>
+      <button class="icon-btn" id="zoomOut" title="缩小">−</button>
+      <span class="zoom-value" id="zoomValue">100%</span>
+      <button class="icon-btn" id="zoomIn" title="放大">+</button>
+      <button class="icon-btn" id="zoomFit" title="适应窗口">适应</button>
+      <span class="canvas-spacer"></span>
+      <span class="cursor-pos" id="cursorPos"></span>
+    </div>
+    <div class="canvas-wrap" id="canvasWrap">
+      <div class="canvas-stage" id="canvasStage">
+        <canvas id="canvas"></canvas>
+        <canvas id="overlay"></canvas>
+      </div>
+      <div class="empty-state" id="emptyState">
+        <div class="empty-icon">🖼️</div>
+        <h2>把图片拖到这里</h2>
+        <p>或点击上方「打开图片」选择文件</p>
+        <p class="hint">支持 JPG / PNG / WebP / GIF / BMP · 所有处理均在本地完成，不上传任何数据</p>
+      </div>
+    </div>
+    <div class="statusbar">
+      <span id="statusText">就绪</span>
+      <span class="status-right"><span id="imgInfo"></span></span>
+    </div>
+  </section>
+
+  <aside class="panel" id="panel">
+    <!-- 打开 -->
+    <div class="pane active" data-pane="open">
+      <h3>打开图片</h3>
+      <p class="desc">选择本地图片开始编辑，或直接拖放到画布。</p>
+      <button class="btn btn-primary btn-block" id="btnOpen2">选择图片文件</button>
+      <div class="tip-box">
+        <strong>隐私承诺</strong>
+        <p>本工具完全离线运行，图片只在你的浏览器/电脑本地处理，不会上传到任何服务器。</p>
+      </div>
+      <div class="shortcut-box">
+        <div class="shortcut-title">常用快捷键</div>
+        <div><kbd>Ctrl</kbd>+<kbd>O</kbd> 打开图片</div>
+        <div><kbd>Ctrl</kbd>+<kbd>S</kbd> 导出图片</div>
+        <div><kbd>Ctrl</kbd>+<kbd>Z</kbd> 撤销</div>
+        <div><kbd>Ctrl</kbd>+<kbd>Y</kbd> 重做</div>
+      </div>
+    </div>
+
+    <!-- 尺寸缩放 -->
+    <div class="pane" data-pane="resize">
+      <h3>尺寸缩放</h3>
+      <p class="desc">调整图片像素尺寸，适合各种平台的头像规格。</p>
+      <label class="field"><span>宽度 (px)</span><input type="number" id="resizeW" min="1"></label>
+      <label class="field"><span>高度 (px)</span><input type="number" id="resizeH" min="1"></label>
+      <label class="check"><input type="checkbox" id="resizeLock" checked><span>锁定宽高比</span></label>
+      <label class="field"><span>缩放比例</span><input type="range" id="resizeScale" min="1" max="400" value="100"><em id="resizeScaleVal">100%</em></label>
+      <div class="preset-row">
+        <button class="chip" data-size="32">32×32</button>
+        <button class="chip" data-size="64">64×64</button>
+        <button class="chip" data-size="128">128×128</button>
+        <button class="chip" data-size="256">256×256</button>
+        <button class="chip" data-size="512">512×512</button>
+        <button class="chip" data-size="1080">1080</button>
+      </div>
+      <label class="field"><span>插值质量</span>
+        <select id="resizeQuality">
+          <option value="high">高质量（推荐）</option>
+          <option value="medium">中等</option>
+          <option value="fast">快速</option>
+        </select>
+      </label>
+      <button class="btn btn-primary btn-block" id="btnResize">应用尺寸</button>
+    </div>
+
+    <!-- 大小压缩 -->
+    <div class="pane" data-pane="compress">
+      <h3>大小压缩</h3>
+      <p class="desc">压缩到指定文件大小，轻松满足头像上传的体积限制。</p>
+      <div class="orig-size">当前大小：<strong id="origSize">—</strong></div>
+      <label class="field"><span>目标大小</span><input type="number" id="targetSize" min="1" value="200" step="10"><em>KB</em></label>
+      <div class="unit-row">
+        <button class="chip active" data-unit="KB">KB</button>
+        <button class="chip" data-unit="MB">MB</button>
+      </div>
+      <label class="field"><span>输出格式</span>
+        <select id="compressFormat">
+          <option value="image/jpeg">JPEG（体积最小）</option>
+          <option value="image/webp">WebP（推荐）</option>
+          <option value="image/png">PNG（无损）</option>
+        </select>
+      </label>
+      <label class="field"><span>压缩模式</span>
+        <select id="compressMode">
+          <option value="quality">仅调质量（保持尺寸）</option>
+          <option value="both">质量 + 尺寸（极限压缩）</option>
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" id="compressTransparent"><span>保留透明背景（PNG/WebP）</span></label>
+      <button class="btn btn-primary btn-block" id="btnCompress">开始压缩</button>
+      <div class="result-box" id="compressResult"></div>
+    </div>
+
+    <!-- 旋转矫正 -->
+    <div class="pane" data-pane="rotate">
+      <h3>旋转矫正</h3>
+      <p class="desc">旋转、翻转图片，修正拍摄方向。</p>
+      <div class="btn-grid">
+        <button class="btn btn-outline" data-rot="-90">↶ 左转 90°</button>
+        <button class="btn btn-outline" data-rot="90">↷ 右转 90°</button>
+        <button class="btn btn-outline" data-rot="180">⟲ 旋转 180°</button>
+        <button class="btn btn-outline" data-flip="h">⇋ 水平翻转</button>
+        <button class="btn btn-outline" data-flip="v">⇅ 垂直翻转</button>
+      </div>
+      <label class="field"><span>任意角度 <em id="angleVal">0°</em></span><input type="range" id="angle" min="-180" max="180" value="0"></label>
+      <label class="check"><input type="checkbox" id="angleExpand"><span>扩展画布以容纳旋转后内容</span></label>
+      <label class="field"><span>背景填充</span><input type="color" id="angleBg" value="#ffffff"></label>
+      <button class="btn btn-primary btn-block" id="btnAngle">应用角度</button>
+    </div>
+
+    <!-- 裁剪 -->
+    <div class="pane" data-pane="crop">
+      <h3>裁剪</h3>
+      <p class="desc">在画布上拖动裁剪框，或从预设比例开始。</p>
+      <div class="preset-row">
+        <button class="chip active" data-ratio="free">自由</button>
+        <button class="chip" data-ratio="1">1:1</button>
+        <button class="chip" data-ratio="1.333">4:3</button>
+        <button class="chip" data-ratio="1.778">16:9</button>
+        <button class="chip" data-ratio="0.75">3:4</button>
+        <button class="chip" data-ratio="0.5625">9:16</button>
+      </div>
+      <div class="id-photo">
+        <div class="sub-title">证件照尺寸</div>
+        <div class="preset-row">
+          <button class="chip" data-crop="295,413">一寸 295×413</button>
+          <button class="chip" data-crop="413,579">二寸 413×579</button>
+          <button class="chip" data-crop="354,472">小一寸</button>
+          <button class="chip" data-crop="626,413">小二寸</button>
+        </div>
+      </div>
+      <div class="crop-inputs">
+        <label class="field"><span>X</span><input type="number" id="cropX" min="0"></label>
+        <label class="field"><span>Y</span><input type="number" id="cropY" min="0"></label>
+        <label class="field"><span>宽</span><input type="number" id="cropW" min="1"></label>
+        <label class="field"><span>高</span><input type="number" id="cropH" min="1"></label>
+      </div>
+      <div class="btn-grid">
+        <button class="btn btn-outline" id="btnCropStart">显示裁剪框</button>
+        <button class="btn btn-primary" id="btnCropApply">应用裁剪</button>
+      </div>
+    </div>
+
+    <!-- 调色滤镜 -->
+    <div class="pane" data-pane="filter">
+      <h3>调色与滤镜</h3>
+      <p class="desc">实时预览，可调亮度、对比度、饱和度等参数。</p>
+      <label class="field"><span>亮度 <em id="brightnessVal">0</em></span><input type="range" id="brightness" min="-100" max="100" value="0"></label>
+      <label class="field"><span>对比度 <em id="contrastVal">0</em></span><input type="range" id="contrast" min="-100" max="100" value="0"></label>
+      <label class="field"><span>饱和度 <em id="saturationVal">0</em></span><input type="range" id="saturation" min="-100" max="100" value="0"></label>
+      <label class="field"><span>色相 <em id="hueVal">0°</em></span><input type="range" id="hue" min="-180" max="180" value="0"></label>
+      <label class="field"><span>锐化 <em id="sharpenVal">0</em></span><input type="range" id="sharpen" min="0" max="100" value="0"></label>
+      <div class="sub-title">快捷滤镜</div>
+      <div class="filter-grid">
+        <button class="filter-chip" data-filter="original">原图</button>
+        <button class="filter-chip" data-filter="gray">黑白</button>
+        <button class="filter-chip" data-filter="warm">暖色</button>
+        <button class="filter-chip" data-filter="cool">冷色</button>
+        <button class="filter-chip" data-filter="vintage">复古</button>
+        <button class="filter-chip" data-filter="vivid">鲜艳</button>
+      </div>
+      <div class="btn-grid">
+        <button class="btn btn-outline" id="btnFilterReset">重置参数</button>
+        <button class="btn btn-primary" id="btnFilterApply">应用调整</button>
+      </div>
+    </div>
+
+    <!-- 抠图换背景 -->
+    <div class="pane" data-pane="cutout">
+      <h3>抠图换背景</h3>
+      <p class="desc">本地算法抠图：自动识别纯色背景，或用画笔手动标记。</p>
+      <div class="notice">纯色背景效果最佳；复杂背景请用画笔辅助标记。</div>
+      <div class="sub-title">第一步：选择抠图方式</div>
+      <div class="btn-grid">
+        <button class="btn btn-outline active" id="btnAutoCut">自动识别背景色</button>
+        <button class="btn btn-outline" id="btnManualCut">手动画笔模式</button>
+      </div>
+      <div class="sub-title">第二步：调整参数</div>
+      <label class="field"><span>容差 <em id="toleranceVal">40</em></span><input type="range" id="tolerance" min="1" max="150" value="40"></label>
+      <label class="field"><span>边缘羽化 <em id="featherVal">2</em></span><input type="range" id="feather" min="0" max="20" value="2"></label>
+      <div class="brush-row">
+        <button class="chip active" id="brushKeep">保留画笔</button>
+        <button class="chip" id="brushRemove">擦除画笔</button>
+        <label class="brush-size">大小<input type="range" id="brushSize" min="5" max="80" value="25"></label>
+      </div>
+      <button class="btn btn-outline btn-block" id="btnCutPreview">预览抠图效果</button>
+      <div class="sub-title">第三步：换背景</div>
+      <label class="field"><span>背景颜色</span><input type="color" id="bgColor" value="#ffffff"></label>
+      <button class="btn btn-outline btn-block" id="btnBgImage">使用图片作为背景</button>
+      <button class="btn btn-primary btn-block" id="btnCutApply">应用抠图</button>
+    </div>
+
+    <!-- 格式转换 -->
+    <div class="pane" data-pane="format">
+      <h3>格式转换</h3>
+      <p class="desc">在常见图片格式间转换。</p>
+      <label class="field"><span>目标格式</span>
+        <select id="formatSelect">
+          <option value="image/png">PNG</option>
+          <option value="image/jpeg">JPEG</option>
+          <option value="image/webp">WebP</option>
+          <option value="image/bmp">BMP</option>
+        </select>
+      </label>
+      <label class="field"><span>质量 <em id="formatQualityVal">92%</em></span><input type="range" id="formatQuality" min="10" max="100" value="92"></label>
+      <button class="btn btn-primary btn-block" id="btnFormatApply">转换格式</button>
+    </div>
+
+    <!-- 视图缩放 -->
+    <div class="pane" data-pane="zoom">
+      <h3>视图缩放</h3>
+      <p class="desc">仅影响预览，不改变图片本身。</p>
+      <div class="btn-grid">
+        <button class="btn btn-outline" id="zoomOut2">缩小</button>
+        <button class="btn btn-outline" id="zoomIn2">放大</button>
+        <button class="btn btn-outline" id="zoomFit2">适应窗口</button>
+        <button class="btn btn-outline" id="zoom100">100%</button>
+      </div>
+      <div class="tip-box"><p>也可以在画布上按住 <kbd>Ctrl</kbd> 滚动滚轮缩放。</p></div>
+    </div>
+
+    <!-- 图片信息 -->
+    <div class="pane" data-pane="info">
+      <h3>图片信息</h3>
+      <div class="info-table" id="infoTable"></div>
+      <div class="tip-box"><strong>隐私承诺</strong><p>所有图片数据仅存于本地内存，关闭页面即释放，不会保存或上传。</p></div>
+    </div>
+  </aside>
+</main>
+
+<input type="file" id="fileInput" accept="image/*" hidden>
+<input type="file" id="bgFileInput" accept="image/*" hidden>
+<div class="toast" id="toast"></div>
+<div class="modal" id="modal" hidden>
+  <div class="modal-box">
+    <h3 id="modalTitle">提示</h3>
+    <div id="modalBody"></div>
+    <div class="modal-actions"><button class="btn btn-primary" id="modalOk">确定</button></div>
+  </div>
+</div>
+
+<!--INLINE_JS-->
+</body>
+</html>
